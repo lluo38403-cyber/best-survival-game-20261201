@@ -37,8 +37,12 @@ function copyTree(srcDir: string, dstDir: string): number {
 
 function main(): void {
   // Start from a clean output directory so a stale file can never leak in.
-  rmSync(OUT_DIR, { recursive: true, force: true });
+  // Clear only the entries inside it: the output directory itself may be a
+  // mount point owned by someone else, and deleting it would fail.
   mkdirSync(OUT_DIR, { recursive: true });
+  for (const name of readdirSync(OUT_DIR)) {
+    rmSync(join(OUT_DIR, name), { recursive: true, force: true });
+  }
 
   // Copy the game and its screenshots, byte for byte.
   const gameFiles = copyTree(join(REPO_ROOT, 'game'), join(OUT_DIR, 'game'));
